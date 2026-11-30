@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desert Island Rock Hall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a party game at the Hall — loud, warm, fun to argue over, all on one screen.
+   IDEA: a beach-bar jukebox console; each induction class is a record you're stuck with forever.
+   PICTURE: a sunset header with a spinning record, a strip of year-records, the class as big tiles beside a live tally.
+   COLOUR and TYPE: deep sea teal ground, sand support, sunset coral accent; Bungee for years and titles, Rubik for text.
+   LAYOUT: fixed-height app; header, year strip, then class (with pick bar) and tally side by side; phone uses tabs. */
+:root{color-scheme:light dark;
+--bg:light-dark(#0c4a57,#062a33);--sea:light-dark(#0f6272,#0a3b46);--sand:#f6dca8;--coral:#ff5b3a;--ink:#fff8ec;
+--muted:light-dark(#cfe6e6,#9fc3c6);--card:light-dark(#fff8ec,#123f4a);--cardink:light-dark(#10343c,#fff3dd);--line:#ffffff2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden}
+h1,h2,.yr{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+.app{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);max-width:1400px;margin:0 auto}
+.top{display:flex;align-items:center;gap:14px;padding:10px max(2vw,14px);background:linear-gradient(90deg,#ff8a4c,#ff5b3a 55%,#c33a5a)}
+.top svg{flex:none;width:46px;height:46px}
+.disc{transform-origin:50px 50px;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.disc{animation:none}}
+.top h1{font-size:clamp(20px,3vw,30px);color:#fff8ec;text-shadow:0 2px 0 #7a1f33}
+.top p{margin:0;color:#fff3e3;font-size:14px;line-height:1.3}
+.top .t{flex:1}
+.top button{flex:none}
+button.b{min-height:40px;padding:0 16px;border-radius:99px;border:2px solid var(--sand);background:transparent;color:var(--sand);font:500 15px Rubik;cursor:pointer}
+.top button.b{border-color:#fff8ec;color:#fff8ec}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.strip{display:flex;align-items:center;gap:6px;padding:8px max(2vw,14px);background:var(--sea)}
+.arrow{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#ffffff1f;color:var(--ink);font-size:18px;cursor:pointer}
+.years{flex:1;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 8px;scroll-padding:0 8px;scrollbar-width:none}
+.years::-webkit-scrollbar{display:none}
+.rec{flex:none;scroll-snap-align:start;width:62px;height:62px;border-radius:50%;border:0;cursor:pointer;position:relative;
+background:radial-gradient(circle,var(--lab,#ff5b3a) 0 34%,#111 35% 37%,#1d1d1d 38% 54%,#111 55% 57%,#222 58% 71%,#111 72%);
+color:#fff;font:400 12px Bungee,sans-serif;box-shadow:0 3px 0 #0005}
+.rec span{position:relative;color:#111}
+.rec[aria-pressed=true]{outline:3px solid var(--sand);outline-offset:2px;transform:scale(1.06)}
+.rec .n{position:absolute;top:-3px;right:-5px;background:var(--sand);color:#10343c;font:700 11px Rubik;border-radius:99px;padding:1px 6px}
+.tabs{display:none}
+.main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:14px;padding:12px max(2vw,14px);min-height:0}
+.panel{background:#00000022;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;min-height:0}
+.classhead{display:flex;align-items:center;gap:14px}
+.big{font-size:clamp(40px,6vw,64px);color:var(--coral);text-shadow:0 3px 0 #0005}
+.classhead h2{font-size:20px;color:var(--sand)}
+.classhead p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.scrollarea{flex:1;overflow-y:auto;margin:10px -6px 0;padding:0 6px 6px;min-height:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr));gap:8px}
+.tile{min-height:58px;border-radius:12px;border:0;padding:9px 12px;text-align:left;cursor:pointer;background:var(--card);color:var(--cardink);font:700 15px/1.2 Rubik;box-shadow:0 3px 0 #0003}
+.tile small{display:block;font-weight:400;font-size:12px;margin-top:3px;opacity:.75}
+.tile[aria-pressed=true]{background:var(--sand);color:#10343c;outline:3px solid var(--coral)}
+.tile .star{color:#b8361d;font-weight:500;opacity:1}
+.also{margin-top:12px;padding:10px 12px;border-radius:12px;border:2px dashed var(--line)}
+.also summary{cursor:pointer;font-weight:700;color:var(--sand);font-size:14px}
+.also .g{margin-top:8px;font-size:13px;color:var(--muted)}
+.also ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.also li{background:#ffffff14;border-radius:99px;padding:3px 10px;font-size:13px;color:var(--ink)}.also li span{opacity:.7}
+.pickbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:8px;margin-top:10px;align-items:center}
+.pickbar input{width:100%;font:16px Rubik;padding:10px 12px;border-radius:10px;border:2px solid transparent;background:#fff8ec;color:#10343c;min-height:44px}
+.pickbar input:focus{outline:none;border-color:var(--coral)}
+button.go{min-height:44px;background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700;white-space:nowrap}
+.msg{grid-column:1/-1;min-height:1.3em;font-size:14px;color:var(--sand)}
+.tally h2{font-size:20px;color:var(--sand)}
+.tally .sub{margin:2px 0 8px;color:var(--muted);font-size:14px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:56px minmax(0,1fr) 30px;align-items:center;gap:8px;background:none;border:0;color:inherit;padding:0;cursor:pointer;font:inherit;text-align:left}
+.bar .y{font:400 14px Bungee}.bar .t{height:22px;background:#ffffff14;border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),#ffb04c)}
+.bar .c{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.tally h3{margin:14px 0 6px;font:700 15px Rubik;color:var(--sand)}
+.picks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.picks li{background:var(--card);color:var(--cardink);border-radius:10px;padding:7px 10px;font-size:14px}
+.picks b{font-family:Bungee;font-weight:400;color:#c33a1d;margin-right:6px}
+.picks q{display:block;opacity:.8;font-size:13px}
+.empty{color:var(--muted);font-style:italic;font-size:14px}
+.pop{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:5}
+.pop[hidden]{display:none}
+.pop>div{background:var(--sand);color:#10343c;border-radius:18px;padding:20px 22px;max-width:520px}
+.pop h2{color:#10343c;font-size:22px}.pop ul{padding-left:1.2em;margin:10px 0}.pop small{display:block;opacity:.7;margin-bottom:12px}
+.pop button.b{border-color:#10343c;color:#10343c}
+@media(max-width:860px){
+  .top p{display:none}.top svg{width:36px;height:36px}
+  .tabs{display:flex;gap:6px;padding:8px 14px 0}
+  .tabs button{flex:1;min-height:40px;border-radius:99px;border:0;background:#ffffff1a;color:var(--ink);font:500 15px Rubik;cursor:pointer}
+  .tabs button[aria-selected=true]{background:var(--sand);color:#10343c}
+  .app{grid-template-rows:auto auto auto minmax(0,1fr)}
+  .main{grid-template-columns:minmax(0,1fr);padding-top:8px}
+  .main[data-tab=class] .tally,.main[data-tab=tally] .cls{display:none}
+  .arrow{display:none}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{font-size:14px;min-height:54px}
+  .pickbar{grid-template-columns:minmax(0,1fr) auto}
+  .pickbar #why{grid-column:1/-1;order:2}
+  .pickbar .go{order:1}.msg{order:3}
+}
+@media(max-width:860px) and (max-height:700px){.big{font-size:36px}.rec{width:54px;height:54px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g class="disc"><circle cx="50" cy="50" r="48" fill="#151515"/><circle cx="50" cy="50" r="38" fill="none" stroke="#333" stroke-width="2"/><circle cx="50" cy="50" r="28" fill="none" stroke="#333" stroke-width="2"/><circle cx="50" cy="50" r="17" fill="#ffd166"/><path d="M50 33a17 17 0 0 1 17 17" fill="none" stroke="#ff5b3a" stroke-width="5"/><circle cx="50" cy="50" r="3" fill="#151515"/></g></svg>
+    <div class="t"><h1>Desert Island Rock Hall</h1><p>Stranded for life with one Hall of Fame class. Which year do you take?</p></div>
+    <button class="b" type="button" id="rulesBtn">Rules</button>
+  </header>
+  <div class="strip">
+    <button class="arrow" id="prev" type="button" aria-label="Earlier years">‹</button>
+    <div class="years" id="years" role="group" aria-label="Induction years"></div>
+    <button class="arrow" id="next" type="button" aria-label="Later years">›</button>
+  </div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" id="tabClass" aria-selected="true">The class</button><button type="button" role="tab" id="tabTally" aria-selected="false">Tally <span id="tabCount"></span></button></div>
+  <main class="main" id="main" data-tab="class">
+    <section class="panel cls">
+      <div class="classhead"><span class="yr big" id="bigYear">1986</span><div><h2 id="classTitle">Class of 1986</h2><p id="classCount"></p></div></div>
+      <div class="scrollarea"><div class="tiles" id="tiles"></div><details class="also" id="also" hidden></details></div>
+      <form id="form" class="pickbar">
+        <input id="nm" maxlength="40" placeholder="Your name" aria-label="Your name" autocomplete="nickname">
+        <input id="why" maxlength="200" placeholder="Why this year? (optional)" aria-label="Why this year">
+        <button class="b go" type="submit" id="go">Strand me in 1986</button>
+        <div class="msg" id="msg" role="status"></div>
+      </form>
+    </section>
+    <section class="panel tally">
+      <h2>The island tally</h2><p class="sub" id="total">Waiting for the first castaway…</p>
+      <div class="scrollarea" style="margin-top:0"><div class="bars" id="bars"></div><h3>Latest castaways</h3><ul class="picks" id="picks"></ul></div>
+    </section>
+  </main>
+</div>
+<div class="pop" id="rules" hidden><div>
+  <h2>Island rules</h2>
+  <ul>
+    <li>Pick one induction year, 1986 to 2026. You're stuck with only that year's performer class.</li>
+    <li>You get the music each artist was inducted for. Phil Collins in 2026 means his solo records; Genesis in 2010 means Genesis.</li>
+    <li>Influences, behind-the-scenes honorees and singles are listed for fun but don't count.</li>
+    <li>One island per phone. Pick again any time to change your year.</li>
+  </ul>
+  <small>Inductee lists follow the Rock &amp; Roll Hall of Fame's categories for each year.</small>
+  <button class="b" type="button" id="rulesClose">Got it</button>
+</div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ▼▼ PASTE YOUR FIREBASE CONFIG HERE (Firebase console → Project settings → Your apps) ▼▼
+const firebaseConfig = {
+  apiKey: "PASTE_HERE",
+  authDomain: "PASTE_HERE",
+  projectId: "PASTE_HERE",
+  storageBucket: "PASTE_HERE",
+  messagingSenderId: "PASTE_HERE",
+  appId: "PASTE_HERE"
+};
+// ▲▲ ------------------------------------------------------------------------ ▲▲
+const COLL = "rockhall_votes";
+{
+const S="solo career";
+const C={
+1986:["Chuck Berry","James Brown","Ray Charles","Sam Cooke","Fats Domino","The Everly Brothers","Buddy Holly","Jerry Lee Lewis","Little Richard","Elvis Presley"],
+1987:["The Coasters","Eddie Cochran","Bo Diddley","Aretha Franklin","Marvin Gaye","Bill Haley","B.B. King","Clyde McPhatter","Ricky Nelson","Roy Orbison","Carl Perkins","Smokey Robinson","Big Joe Turner","Jackie Wilson"],
+1988:["The Beach Boys","The Beatles","The Drifters","Bob Dylan","The Supremes"],
+1989:["Dion","Otis Redding","The Rolling Stones","The Temptations","Stevie Wonder"],
+1990:["Hank Ballard","Bobby Darin","The Four Seasons","Four Tops","The Kinks","The Platters","Simon & Garfunkel","The Who"],
+1991:["LaVern Baker","The Byrds","John Lee Hooker","The Impressions","Wilson Pickett","Jimmy Reed","Ike & Tina Turner"],
+1992:["Bobby \"Blue\" Bland","Booker T. & the M.G.'s","Johnny Cash","The Jimi Hendrix Experience","The Isley Brothers","Sam & Dave","The Yardbirds"],
+1993:["Ruth Brown","Cream","Creedence Clearwater Revival","The Doors","Frankie Lymon & the Teenagers","Etta James","Van Morrison","Sly & the Family Stone"],
+1994:["The Animals","The Band","Duane Eddy","Grateful Dead","Elton John",["John Lennon",S],"Bob Marley",["Rod Stewart",S]],
+1995:["The Allman Brothers Band","Al Green","Janis Joplin","Led Zeppelin","Martha & the Vandellas",["Neil Young",S],"Frank Zappa"],
+1996:["David Bowie","Gladys Knight & the Pips","Jefferson Airplane","Little Willie John","Pink Floyd","The Shirelles","The Velvet Underground"],
+1997:["Bee Gees","Buffalo Springfield","Crosby, Stills & Nash","The Jackson 5","Joni Mitchell","Parliament-Funkadelic","The (Young) Rascals"],
+1998:["Eagles","Fleetwood Mac","The Mamas & the Papas","Lloyd Price","Santana","Gene Vincent"],
+1999:["Billy Joel","Curtis Mayfield",["Paul McCartney",S],"Del Shannon","Dusty Springfield","Bruce Springsteen","The Staple Singers"],
+2000:[["Eric Clapton",S],"Earth, Wind & Fire","The Lovin' Spoonful","The Moonglows","Bonnie Raitt","James Taylor"],
+2001:["Aerosmith","Solomon Burke","The Flamingos",["Michael Jackson",S],"Queen",["Paul Simon",S],"Steely Dan","Ritchie Valens"],
+2002:["Isaac Hayes","Brenda Lee","Tom Petty and the Heartbreakers","Gene Pitney","Ramones","Talking Heads"],
+2003:["AC/DC","The Clash","Elvis Costello & the Attractions","The Police","The Righteous Brothers"],
+2004:["Jackson Browne","The Dells",["George Harrison",S],"Prince","Bob Seger","Traffic","ZZ Top"],
+2005:["Buddy Guy","The O'Jays","The Pretenders","Percy Sledge","U2"],
+2006:["Black Sabbath","Blondie","Miles Davis","Lynyrd Skynyrd","Sex Pistols"],
+2007:["Grandmaster Flash and the Furious Five","R.E.M.","The Ronettes","Patti Smith","Van Halen"],
+2008:["The Dave Clark Five","Leonard Cohen","Madonna","John Mellencamp","The Ventures"],
+2009:[["Jeff Beck",S],"Little Anthony & the Imperials","Metallica","Run-DMC","Bobby Womack"],
+2010:["ABBA","Jimmy Cliff","Genesis","The Hollies","The Stooges"],
+2011:["Alice Cooper","Neil Diamond","Dr. John","Darlene Love","Tom Waits"],
+2012:["Beastie Boys","Donovan","Guns N' Roses","Laura Nyro","Red Hot Chili Peppers","Small Faces / Faces"],
+2013:["Heart","Albert King","Randy Newman","Public Enemy","Rush","Donna Summer"],
+2014:[["Peter Gabriel",S],"Hall & Oates","Kiss","Nirvana","Linda Ronstadt","Cat Stevens"],
+2015:["The Paul Butterfield Blues Band","Green Day","Joan Jett & the Blackhearts",["Lou Reed",S],"Stevie Ray Vaughan & Double Trouble","Bill Withers"],
+2016:["Cheap Trick","Chicago","Deep Purple","Steve Miller","N.W.A"],
+2017:["Joan Baez","Electric Light Orchestra","Journey","Pearl Jam","Tupac Shakur","Yes"],
+2018:["Bon Jovi","The Cars","Dire Straits","The Moody Blues","Nina Simone"],
+2019:["The Cure","Def Leppard","Janet Jackson",["Stevie Nicks",S],"Radiohead","Roxy Music","The Zombies"],
+2020:["Depeche Mode","The Doobie Brothers","Whitney Houston","Nine Inch Nails","The Notorious B.I.G.","T. Rex"],
+2021:["Foo Fighters","The Go-Go's","Jay-Z","Carole King","Todd Rundgren",["Tina Turner",S]],
+2022:["Pat Benatar & Neil Giraldo","Duran Duran","Eminem","Eurythmics","Dolly Parton","Lionel Richie","Carly Simon"],
+2023:["Kate Bush","Sheryl Crow","Missy Elliott","George Michael","Willie Nelson","Rage Against the Machine","The Spinners"],
+2024:["Mary J. Blige","Cher","Dave Matthews Band","Foreigner","Peter Frampton","Kool & the Gang",["Ozzy Osbourne",S],"A Tribe Called Quest"],
+2025:["Bad Company","Chubby Checker","Joe Cocker","Cyndi Lauper","Outkast","Soundgarden","The White Stripes"],
+2026:[["Phil Collins",S],"Billy Idol","Iron Maiden","Joy Division / New Order","Oasis","Sade","Wu-Tang Clan","Luther Vandross"]
+};
+const O={"1986": [["Robert Johnson", "Delta blues guitarist", "I"], ["Jimmie Rodgers", "Country blues yodeler", "I"], ["Jimmy Yancey", "Boogie-woogie pianist", "I"], ["Alan Freed", "Radio DJ", "A"], ["John Hammond", "Talent scout, producer", "A"], ["Sam Phillips", "Sun Records producer", "A"]], "1987": [["Louis Jordan", "Jump blues bandleader", "I"], ["T-Bone Walker", "Blues guitarist", "I"], ["Hank Williams", "Country singer-songwriter", "I"], ["Leonard Chess", "Chess Records founder", "A"], ["Ahmet Ertegun", "Atlantic Records founder", "A"], ["Jerry Leiber & Mike Stoller", "Songwriters, producers", "A"], ["Jerry Wexler", "Record producer", "A"]], "1988": [["Woody Guthrie", "Folk singer-songwriter", "I"], ["Lead Belly", "Folk blues singer", "I"], ["Les Paul", "Guitarist, inventor", "I"], ["Berry Gordy Jr.", "Motown founder", "A"]], "1989": [["The Ink Spots", "Vocal harmony group", "I"], ["Bessie Smith", "Blues singer", "I"], ["The Soul Stirrers", "Gospel quartet", "I"], ["Phil Spector", "Record producer", "A"]], "1990": [["Louis Armstrong", "Jazz trumpeter, singer", "I"], ["Charlie Christian", "Jazz guitarist", "I"], ["Ma Rainey", "Blues singer", "I"], ["Gerry Goffin & Carole King", "Songwriters", "A"], ["Holland–Dozier–Holland", "Motown songwriters", "A"]], "1991": [["Howlin' Wolf", "Blues singer-guitarist", "I"], ["Dave Bartholomew", "Bandleader, producer", "A"], ["Ralph Bass", "Record producer", "A"], ["Nesuhi Ertegun", "Jazz producer", "A"]], "1992": [["Elmore James", "Slide blues guitarist", "I"], ["Professor Longhair", "New Orleans pianist", "I"], ["Leo Fender", "Guitar designer", "A"], ["Bill Graham", "Concert promoter", "A"], ["Doc Pomus", "Songwriter", "A"]], "1993": [["Dinah Washington", "Jazz and R&B singer", "I"], ["Dick Clark", "TV host", "A"], ["Milt Gabler", "Record producer", "A"]], "1994": [["Willie Dixon", "Blues songwriter, bassist", "I"], ["Johnny Otis", "Bandleader, producer", "A"]], "1995": [["The Orioles", "Vocal harmony group", "I"], ["Paul Ackerman", "Music journalist", "A"]], "1996": [["Pete Seeger", "Folk singer", "I"], ["Tom Donahue", "Radio DJ", "A"]], "1997": [["Mahalia Jackson", "Gospel singer", "I"], ["Bill Monroe", "Bluegrass pioneer", "I"], ["Syd Nathan", "King Records founder", "A"]], "1998": [["Jelly Roll Morton", "Jazz pianist-composer", "I"], ["Allen Toussaint", "Producer, songwriter", "A"]], "1999": [["Bob Wills & His Texas Playboys", "Western swing band", "I"], ["Charles Brown", "Blues pianist-singer", "I"], ["George Martin", "Beatles producer", "A"]], "2000": [["Nat King Cole", "Jazz pianist-singer", "I"], ["Billie Holiday", "Jazz singer", "I"], ["Clive Davis", "Record executive", "A"], ["Hal Blaine", "Session drummer", "E"], ["King Curtis", "Session saxophonist", "E"], ["James Jamerson", "Motown bassist", "E"], ["Scotty Moore", "Elvis's guitarist", "E"], ["Earl Palmer", "Session drummer", "E"]], "2001": [["Chris Blackwell", "Island Records founder", "A"], ["James Burton", "Session guitarist", "E"], ["Johnnie Johnson", "Chuck Berry's pianist", "E"]], "2002": [["Jim Stewart", "Stax Records co-founder", "A"], ["Chet Atkins", "Guitarist, producer", "E"]], "2003": [["Mo Ostin", "Warner Bros. executive", "A"], ["Benny Benjamin", "Motown drummer", "E"], ["Floyd Cramer", "Session pianist", "E"], ["Steve Douglas", "Session saxophonist", "E"]], "2004": [["Jann Wenner", "Rolling Stone founder", "A"]], "2005": [["Frank Barsalona", "Booking agent", "A"], ["Seymour Stein", "Sire Records founder", "A"]], "2006": [["Herb Alpert & Jerry Moss", "A&M Records founders", "A"]], "2008": [["Kenny Gamble & Leon Huff", "Philly soul producers", "A"], ["Little Walter", "Blues harmonica", "E"]], "2009": [["Wanda Jackson", "Rockabilly singer", "I"], ["Bill Black", "Elvis's bassist", "E"], ["D.J. Fontana", "Elvis's drummer", "E"], ["Spooner Oldham", "Session keyboardist", "E"]], "2010": [["David Geffen", "Label founder", "A"], ["Otis Blackwell", "Songwriter", "A"], ["Jeff Barry & Ellie Greenwich", "Songwriters", "A"], ["Barry Mann & Cynthia Weil", "Songwriters", "A"], ["Mort Shuman", "Songwriter", "A"], ["Jesse Stone", "Songwriter, arranger", "A"]], "2011": [["Jac Holzman", "Elektra Records founder", "A"], ["Art Rupe", "Specialty Records founder", "A"], ["Leon Russell", "Pianist, songwriter", "E"]], "2012": [["Freddie King", "Blues guitarist", "I"], ["Don Kirshner", "Publisher, producer", "A"], ["Tom Dowd", "Recording engineer", "E"], ["Glyn Johns", "Producer, engineer", "E"], ["Cosimo Matassa", "Studio engineer", "E"]], "2013": [["Lou Adler", "Record producer", "A"], ["Quincy Jones", "Producer, composer", "A"]], "2014": [["Brian Epstein", "Beatles manager", "A"], ["Andrew Loog Oldham", "Rolling Stones manager", "A"], ["The E Street Band", "Springsteen's band", "E"]], "2015": [["The \"5\" Royales", "R&B vocal group", "I"], ["Ringo Starr", "Beatles drummer", "E"]], "2016": [["Bert Berns", "Songwriter, producer", "A"]], "2017": [["Nile Rodgers", "Producer, guitarist", "E"]], "2018": [["Sister Rosetta Tharpe", "Gospel guitarist", "I"], ["\"Rocket 88\"", "Jackie Brenston & His Delta Cats", "S"], ["\"Rumble\"", "Link Wray", "S"], ["\"The Twist\"", "Chubby Checker", "S"], ["\"Louie Louie\"", "The Kingsmen", "S"], ["\"A Whiter Shade of Pale\"", "Procol Harum", "S"], ["\"Born to Be Wild\"", "Steppenwolf", "S"]], "2019": [["\"Maybe\"", "The Chantels", "S"], ["\"Tequila\"", "The Champs", "S"], ["\"Money (That's What I Want)\"", "Barrett Strong", "S"], ["\"Twist and Shout\"", "The Isley Brothers", "S"], ["\"Leader of the Pack\"", "The Shangri-Las", "S"], ["\"Gloria\"", "The Shadows of Knight", "S"]], "2020": [["Irving Azoff", "Artist manager", "A"], ["Jon Landau", "Manager, producer", "A"], ["\"Time Is on My Side\"", "Irma Thomas", "S"], ["\"Shotgun\"", "Junior Walker & the All Stars", "S"], ["\"Wooly Bully\"", "Sam the Sham & the Pharaohs", "S"], ["\"Wild Thing\"", "The Troggs", "S"], ["\"The Letter\"", "The Box Tops", "S"]], "2021": [["Kraftwerk", "Electronic pioneers", "I"], ["Charley Patton", "Delta blues singer", "I"], ["Gil Scott-Heron", "Poet, soul musician", "I"], ["Clarence Avant", "Record executive", "A"], ["LL Cool J", "Rapper", "E"], ["Billy Preston", "Keyboardist", "E"], ["Randy Rhoads", "Guitarist", "E"]], "2022": [["Harry Belafonte", "Calypso singer", "I"], ["Elizabeth Cotten", "Folk guitarist", "I"], ["Allen Grubman", "Entertainment lawyer", "A"], ["Jimmy Iovine", "Record executive", "A"], ["Sylvia Robinson", "Sugar Hill Records founder", "A"], ["Jimmy Jam & Terry Lewis", "Record producers", "E"], ["Judas Priest", "Heavy metal band", "E"]], "2023": [["DJ Kool Herc", "Hip-hop pioneer", "I"], ["Link Wray", "Guitarist", "I"], ["Don Cornelius", "Soul Train host", "A"], ["Chaka Khan", "Singer", "E"], ["Al Kooper", "Keyboardist, producer", "E"], ["Bernie Taupin", "Elton John's lyricist", "E"]], "2024": [["Alexis Korner", "British blues guitarist", "I"], ["John Mayall", "British blues bandleader", "I"], ["Big Mama Thornton", "Blues singer", "I"], ["Suzanne de Passe", "Motown executive", "A"], ["Jimmy Buffett", "Singer-songwriter", "E"], ["MC5", "Proto-punk band", "E"], ["Dionne Warwick", "Singer", "E"], ["Norman Whitfield", "Motown producer", "E"]], "2025": [["Salt-N-Pepa", "Hip-hop trio", "I"], ["Warren Zevon", "Singer-songwriter", "I"], ["Lenny Waronker", "Record executive", "A"], ["Thom Bell", "Producer, songwriter", "E"], ["Nicky Hopkins", "Session pianist", "E"], ["Carol Kaye", "Session bassist", "E"]], "2026": [["Celia Cruz", "Queen of salsa", "I"], ["Fela Kuti", "Afrobeat pioneer", "I"], ["Gram Parsons", "Country-rock pioneer", "I"], ["MC Lyte", "Rapper", "I"], ["Queen Latifah", "Rapper, actress", "I"], ["Ed Sullivan", "TV host", "A"], ["Linda Creed", "Lyricist", "E"], ["Arif Mardin", "Record producer", "E"], ["Jimmy Miller", "Record producer", "E"], ["Rick Rubin", "Record producer", "E"]]};
+
+const YEARS=Object.keys(C).map(Number);
+const LABS=["#ff5b3a","#ffd166","#4fc1c6","#f28dbb","#9be07a","#ffb04c"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nameOf=a=>Array.isArray(a)?a[0]:a;
+let year=1986,top="",votes=[],me=null;
+const clean=x=>({id:String(x.id||""),year:Number(x.year),name:String(x.name||""),top:String(x.top||""),why:String(x.why||""),ts:Number(x.ts)||0});
+function setVotes(arr){votes=arr.map(clean).filter(v=>C[v.year]);renderYears();renderTally();showMine()}
+function showMine(){const m=votes.find(v=>v.id&&v.id===me);if(m&&!$("msg").textContent)$("msg").textContent=`Your island right now: ${m.year}.`}
+function counts(){const m={};for(const v of votes)m[v.year]=(m[v.year]||0)+1;return m}
+function renderYears(){const m=counts();
+  $("years").innerHTML=YEARS.map((y,i)=>`<button class="rec" type="button" id="y${y}" data-y="${y}" aria-pressed="${y===year}" style="--lab:${LABS[i%LABS.length]}"><span>${y}</span>${m[y]?`<span class="n">${m[y]}</span>`:""}</button>`).join("")}
+function renderClass(){const list=C[year];
+  $("bigYear").textContent=year;$("classTitle").textContent="Class of "+year;
+  $("classCount").textContent=list.length+" performers · tap your first spin";
+  $("tiles").innerHTML=list.map(a=>{const n=nameOf(a),t=Array.isArray(a)?a[1]:"";
+    return `<button class="tile" type="button" data-a="${esc(n)}" aria-pressed="${n===top}">${esc(n)}${t?`<small>${esc(t)}</small>`:""}${n===top?`<small class="star">★ first spin</small>`:""}</button>`}).join("");
+  $("go").textContent="Strand me in "+year;renderAlso()}
+function renderAlso(){const list=O[year]||[],el=$("also");if(!list.length){el.hidden=true;el.innerHTML="";return}
+  const G=[["I","Musical influence"],["A","Behind the scenes"],["E","Musical excellence"],["S","Hall of Fame singles"]];
+  const open=el.open;el.hidden=false;
+  el.innerHTML=`<summary>Also honored in ${year} (${list.length}) · fun facts, not on your island</summary>`+G.map(([k,t])=>{const g=list.filter(x=>x[2]===k);
+    return g.length?`<div class="g">${t}</div><ul>${g.map(x=>`<li>${esc(x[0])} <span>(${esc(x[1])})</span></li>`).join("")}</ul>`:""}).join("");
+  el.open=open}
+function renderTally(){const m=counts(),rows=Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+  const max=rows.length?rows[0][1]:1,total=votes.length;
+  $("tabCount").textContent=total?`(${total})`:"";
+  $("total").textContent=total?`${total} castaway${total>1?"s":""}. Tap a bar to see that class.`:"No one's stranded yet. Be the first!";
+  $("bars").innerHTML=rows.slice(0,10).map(([y,c])=>`<button class="bar" type="button" data-y="${esc(y)}"><span class="y">${esc(y)}</span><span class="t"><i style="width:${Math.max(6,c/max*100)}%"></i></span><span class="c">${c}</span></button>`).join("");
+  const recent=[...votes].sort((a,b)=>b.ts-a.ts).slice(0,12);
+  $("picks").innerHTML=recent.length?recent.map(v=>`<li><b>${esc(v.year)}</b>${esc(v.name||"Someone")}${v.top?` · first spin: ${esc(v.top)}`:""}${v.why?`<q>${esc(v.why)}</q>`:""}</li>`).join(""):`<li class="empty" style="background:none">Picks will show up here.</li>`}
+function setTab(t){$("main").dataset.tab=t;$("tabClass").setAttribute("aria-selected",t==="class");$("tabTally").setAttribute("aria-selected",t==="tally")}
+function setYear(y,scroll){year=Number(y);top="";renderYears();renderClass();$("tiles").parentElement.scrollTop=0;
+  if(scroll){const el=$("y"+year);el&&el.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})}}
+$("years").addEventListener("click",e=>{const b=e.target.closest(".rec");if(b){setYear(b.dataset.y);setTab("class")}});
+$("tiles").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;top=b.dataset.a===top?"":b.dataset.a;renderClass()});
+$("bars").addEventListener("click",e=>{const b=e.target.closest(".bar");if(b){setYear(b.dataset.y,true);setTab("class")}});
+$("prev").addEventListener("click",()=>$("years").scrollBy({left:-$("years").clientWidth*.8,behavior:"smooth"}));
+$("next").addEventListener("click",()=>$("years").scrollBy({left:$("years").clientWidth*.8,behavior:"smooth"}));
+$("tabClass").addEventListener("click",()=>setTab("class"));$("tabTally").addEventListener("click",()=>setTab("tally"));
+$("rulesBtn").addEventListener("click",()=>{$("rules").hidden=false;$("rulesClose").focus()});
+$("rulesClose").addEventListener("click",()=>{$("rules").hidden=true});
+$("rules").addEventListener("click",e=>{if(e.target===$("rules"))$("rules").hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("rules").hidden=true;if(e.target.matches("input"))return;const i=YEARS.indexOf(year);
+  if(e.key==="ArrowRight"&&i<YEARS.length-1)setYear(YEARS[i+1],true);if(e.key==="ArrowLeft"&&i>0)setYear(YEARS[i-1],true)});
+$("form").addEventListener("submit",async e=>{e.preventDefault();const name=$("nm").value.trim();
+  if(!name){$("msg").textContent="Add your name so everyone knows whose island it is.";$("nm").focus();return}
+  const v={year,name:name.slice(0,40),top:top.slice(0,80),why:$("why").value.trim().slice(0,200),ts:Date.now()};
+  $("go").disabled=true;$("msg").textContent="Paddling to the island…";
+  try{$("msg").textContent=await save(v);$("why").value="";top="";renderClass()}
+  catch(err){console.error(err);$("msg").textContent=String(err&&err.userMsg||"Couldn't save your pick. Please try again.")}
+  $("go").disabled=false});
+let fs=null;
+async function save(v){if(!fs||!me){const e=new Error("noconn");e.userMsg="Still connecting to the island… try again in a second.";throw e}
+  await setDoc(doc(fs,COLL,me),v);return `You're stranded in ${v.year}! Pick again any time to change it.`}
+function boot(){try{
+  const app=initializeApp(firebaseConfig);fs=getFirestore(app);const auth=getAuth(app);
+  onAuthStateChanged(auth,u=>{me=u?u.uid:null;showMine()});
+  signInAnonymously(auth).catch(err=>{console.error(err);$("msg").textContent="Couldn't connect. Check that Anonymous sign-in is on in Firebase."});
+  onSnapshot(collection(fs,COLL),snap=>setVotes(snap.docs.map(d=>({...(d.data()||{}),id:d.id}))),
+    err=>{console.error(err);$("total").textContent="Couldn't load the tally. Check your Firestore rules."});
+}catch(err){console.error(err);$("total").textContent="Firebase isn't set up yet. Paste your config into the page."}}
+setYear(1986);renderTally();
+boot();
+}
+</script>
+</body>
+</html>
